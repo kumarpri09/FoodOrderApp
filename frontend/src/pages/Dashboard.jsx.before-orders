@@ -1,0 +1,85 @@
+
+
+
+
+import { Link, useNavigate } from "react-router-dom";
+import { ChefHat, User, Mail, Phone, LogOut, ShoppingBag } from "lucide-react";
+import toast from "react-hot-toast";
+import { useAuth } from "../context/AuthContext";
+
+export default function Dashboard() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    logout();
+    toast.success("You have been logged out");
+    navigate("/login", { replace: true });
+  }
+
+  return (
+    <div className="dashboard-page">
+      <header className="dashboard-nav">
+        <Link to="/" className="auth-brand">
+          <ChefHat size={28} />
+          SmartBite <span>AI</span>
+        </Link>
+
+        <button onClick={handleLogout} className="logout-button">
+          <LogOut size={17} />
+          Logout
+        </button>
+      </header>
+
+      <main className="dashboard-content">
+        <div className="dashboard-welcome">
+          <span className="dashboard-eyebrow">CUSTOMER ACCOUNT</span>
+          <h1>Hello, {user?.full_name || "Customer"}!</h1>
+          <p>Welcome to your SmartBite AI dashboard.</p>
+        </div>
+
+        <div className="dashboard-grid">
+          <section className="dashboard-card">
+            <div className="dashboard-card-heading">
+              <User size={22} />
+              <h2>Personal information</h2>
+            </div>
+
+            <div className="profile-detail">
+              <span>Full name</span>
+              <strong>{user?.full_name}</strong>
+            </div>
+
+            <div className="profile-detail">
+              <span>Email address</span>
+              <strong>{user?.email}</strong>
+            </div>
+
+            <div className="profile-detail">
+              <span>Phone number</span>
+              <strong>{user?.phone || "Not provided"}</strong>
+            </div>
+
+            <div className="profile-detail">
+              <span>Account role</span>
+              <strong>{user?.role}</strong>
+            </div>
+          </section>
+
+          <section className="dashboard-card dashboard-order-card">
+            <ShoppingBag size={35} />
+            <h2>Your orders</h2>
+            <p>Your order history will appear here once ordering is connected.</p>
+            <Link to="/" className="dashboard-order-link">
+              Explore food
+            </Link>
+          </section>
+        </div>
+
+        <Link to="/" className="dashboard-home">
+          ← Return to SmartBite homepage
+        </Link>
+      </main>
+    </div>
+  );
+}

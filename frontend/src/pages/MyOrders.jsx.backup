@@ -1,0 +1,117 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import toast from "react-hot-toast";
+import { ArrowLeft, Package, RefreshCw } from "lucide-react";
+import { fetchMyOrders } from "../services/orderService";
+
+const statusLabels = {
+  placed: "Order Placed",
+  confirmed: "Confirmed",
+  preparing: "Preparing",
+  out_for_delivery: "Out for Delivery",
+  delivered: "Delivered",
+  cancelled: "Cancelled"
+};
+
+export default function MyOrders() {
+  const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  async function loadOrders() {
+    setLoading(true);
+
+    try {
+      const response = await fetchMyOrders();
+      setOrders(response.data || []);
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Unable to load your orders"
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    loadOrders();
+  }, []);
+
+  return (
+    <main className="orders-history">
+      <div className="orders-history-header">
+        <Link to="/" className="orders-back">
+          <ArrowLeft size={18} /> Back to menu
+        </Link>
+
+        <button
+          className="orders-refresh-button"
+          onClick={loadOrders}
+          disabled={loading}
+        >
+          <RefreshCw size={16} />
+          Refresh
+        </button>
+      </div>
+
+      <h1>My Orders</h1>
+      <p>Track your SmartBite AI orders and view your order history.</p>
+
+      {loading ? (
+        <div className="orders-empty">Loading your orders...</div>
+      ) : orders.length === 0 ? (
+        <div className="orders-empty">
+          <Package size={42} />
+          <h2>No orders yet</h2>
+          <p>Your placed orders will appear here.</p>
+          <Link to="/" className="primary-button">
+            Explore restaurants
+          </Link>
+        </div>
+      ) : (
+        <div className="orders-list">
+          {orders.map((order) => (
+            <article className="order-history-card" key={order.id}>
+              <div className="order-history-top">
+                <div>
+                  <h3>Order #{order.id}</h3>
+                  <span>
+                    {new Date(order.created_at).toLocaleString()}
+                  </span>
+                </div>
+
+                <span className="order-status">
+                  {statusLabels[order.status] || order.status}
+                </span>
+              </div>
+
+              <div className="order-history-items">
+                {(order.items || []).map((item) => (
+                  <div key={item.id}>
+                    <span>
+                      {item.food_name} × {item.quantity}
+                    </span>
+                    <span>
+                      ₹{Number(item.line_total).toFixed(2)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              <p className="order-delivery-address">
+                Delivery address: {order.delivery_address}
+              </p>
+
+              <div className="order-history-bottom">
+                <span>Subtotal: ₹{Number(order.subtotal).toFixed(2)}</span>
+                <span>Delivery: ₹{Number(order.delivery_fee).toFixed(2)}</span>
+                <strong>
+                  Total: ₹{Number(order.total_amount).toFixed(2)}
+                </strong>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </main>
+  );
+}
